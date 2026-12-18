@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fizika fani. Moddiy nuqta kinematikasi</title>
+<style>
+  :root {
+    --dark: #0f172a;
+    --darker: #0b1120;
+    --light: #f8fafc;
+    --card: #f1f5f9;
+    --white: #ffffff;
+    --cyan: #06b6d4;
+    --orange: #ea580c;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0b1120;
+    color: var(--text);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    height: calc(100vh - 76px);
+    max-height: 720px;
+    aspect-ratio: 16 / 9;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 56px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+    background: var(--white);
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    z-index: 2;
+  }
+
+  .slide.dark {
+    background: var(--darker);
+    color: var(--white);
+  }
+
+  .eyebrow {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 14px;
+  }
+
+  .eyebrow.cyan { color: var(--cyan); }
+
+  h1 {
+    font-size: 56px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-size: 42px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    margin-bottom: 28px;
+  }
+
+  .slide.dark h2 { color: var(--white); }
+
+  p {
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .slide.dark p { color: #cbd5e1; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .two-col.equal {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: transform 0.3s ease;
+  }
+
+  .card.white {
+    background: var(--white);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  }
+
+  .card-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+
+  .card p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 0;
+  }
+
+  .formula-box {
+    display: inline-block;
+    background: var(--dark);
+    color: var(--white);
+    padding: 18px 32px;
+    border-radius: 12px;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    margin-top: 12px;
+    border-left: 5px solid var(--orange);
+  }
+
+  .formula-box.cyan {
+    border-left-color: var(--cyan);
+  }
+
+  .si-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 17px;
+  }
+
+  .si-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--dark);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .si-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--dark);
+  }
+
+  .si-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  .si-table td:last-child {
+    font-weight: 800;
+    color: var(--orange);
+  }
+
+  .list-item {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+
+  .list-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--orange);
+    margin-top: 9px;
+    flex-shrink: 0;
+  }
+
+  .list-dot.cyan { background: var(--cyan); }
+  .list-dot.dark { background: var(--dark); }
+
+  .meta-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+
+  .meta-footer strong {
+    display: block;
+    color: var(--white);
+    font-size: 15px;
+    margin-top: 6px;
+  }
+
+  /* Animations */
+  .slide.active .anim-fade {
+    animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .anim-fade {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .d1 { animation-delay: 0.08s !important; }
+  .d2 { animation-delay: 0.18s !important; }
+  .d3 { animation-delay: 0.28s !important; }
+  .d4 { animation-delay: 0.38s !important; }
+  .d5 { animation-delay: 0.48s !important; }
+
+  @keyframes fadeUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .slide.active .draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .draw-line {
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .slide.active .pop-in {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+  }
+
+  .pop-in {
+    transform: scale(0.4);
+    opacity: 0;
+    transform-origin: center;
+    transform-box: fill-box;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .slide.active .spin-slow {
+    animation: orbitSpin 14s linear infinite;
+    transform-origin: 200px 200px;
+  }
+
+  .slide.active .spin-rev {
+    animation: orbitSpin 18s linear infinite reverse;
+    transform-origin: 200px 200px;
+  }
+
+  .slide.active .clock-min {
+    animation: orbitSpin 8s linear infinite;
+    transform-origin: 120px 120px;
+  }
+
+  .slide.active .clock-hr {
+    animation: orbitSpin 48s linear infinite;
+    transform-origin: 120px 120px;
+  }
+
+  /* Navigation Bar */
+  .nav-bar {
+    width: 100%;
+    max-width: 1280px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    margin-top: 8px;
+  }
+
+  .nav-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .slide-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+
+  .slide-pills::-webkit-scrollbar { display: none; }
+
+  .pill {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pill:hover {
+    border-color: var(--cyan);
+    color: var(--white);
+  }
+
+  .pill.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- SLIDE 1 -->
+  <section class="slide dark active">
+    <div class="two-col">
+      <div>
+        <div class="eyebrow cyan anim-fade d1">UMUMIY FIZIKA KURSI // 01</div>
+        <h1 class="anim-fade d2">Fizika fani. Moddiy nuqta kinematikasi</h1>
+        <p class="anim-fade d3">Fizik kattaliklar, XBS (SI) tizimi, mexanik harakat, fazo va vaqt hamda toʻgʻri chiziqli harakat qonuniyatlari.</p>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <svg viewBox="0 0 400 400" width="360" height="360">
+          <circle cx="200" cy="200" r="175" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="10 10"/>
+          <circle cx="200" cy="200" r="128" fill="none" stroke="#06b6d4" stroke-width="3.5" stroke-dasharray="810" stroke-dashoffset="810" class="draw-line"/>
+          <g class="spin-slow">
+            <ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(24 200 200)" fill="none" stroke="#38bdf8" stroke-width="3.5" opacity="0.95"/>
+            <circle cx="354" cy="268" r="12" fill="#06b6d4" class="pop-in"/>
+          </g>
+          <g class="spin-rev">
+            <ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(-24 200 200)" fill="none" stroke="#ea580c" stroke-width="3.5" opacity="0.95"/>
+            <circle cx="110" cy="95" r="11" fill="#ffffff" class="pop-in"/>
+          </g>
+          <circle cx="200" cy="200" r="24" fill="#ea580c" class="pop-in"/>
+        </svg>
+      </div>
+    </div>
+    <div class="meta-footer anim-fade d4">
+      <div>TAYYORLADI:<strong>ABDULXAYEV OZODBEK LAZIZBEK OʻGʻLI</strong></div>
+      <div style="text-align:right;">MEXANIKA VA KINEMATIKA ASOSLARI<strong>20 SLAYDLIK TAQDIMOT</strong></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">01 // KIRISH</div>
+    <h2 class="anim-fade d2">Fizika fani nima?</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Fizika tabiatdagi eng umumiy qonuniyatlarni, materiyaning tuzilishi va harakatini o'rganuvchi fundamental fandir.</p>
+      <p class="anim-fade d3">U barcha tabiiy fanlar - kimyo, biologiya, astronomiya va texnikaning nazariy asosi hisoblanadi.</p>
+      <p class="anim-fade d4">Fizikaning asosiy maqsadi tabiat hodisalarini tushuntirish va kelajakda yuz beradigan jarayonlarni oldindan bashorat qilishdir.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">02 // METODOLOGIYA</div>
+    <h2 class="anim-fade d2">Fizikaning tadqiqot usullari</h2>
+    <div class="grid-4">
+      <div class="card anim-fade d1">
+        <div class="card-title">1. Kuzatish</div>
+        <p>Hodisalarni tabiiy sharoitda o'rganish.</p>
+      </div>
+      <div class="card anim-fade d2">
+        <div class="card-title">2. Gipoteza</div>
+        <p>Hodisa sababi haqida ilmiy taxmin.</p>
+      </div>
+      <div class="card anim-fade d3">
+        <div class="card-title">3. Tajriba</div>
+        <p>Maxsus sharoitda taxminni tekshirish.</p>
+      </div>
+      <div class="card anim-fade d4">
+        <div class="card-title">4. Qonuniyat</div>
+        <p>Matematik formula va nazariya yaratish.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">03 // O'LCHOV</div>
+    <h2 class="anim-fade d2">Fizik kattaliklar va turlari</h2>
+    <div class="two-col">
+      <div>
+        <p class="anim-fade d2">Fizik kattalik jism yoki hodisaning miqdoriy jihatdan oʻlchanadigan xususiyatidir.</p>
+        <p class="anim-fade d3">Skalyar kattaliklar faqat son qiymati va birligi bilan ifodalanadi (masalan: massa, vaqt, temperatura).</p>
+        <p class="anim-fade d4">Vektor kattaliklar esa son qiymatidan tashqari fazodagi yo'nalishiga ham ega (masalan: tezlik, kuch, koʻchish).</p>
+      </div>
+      <div class="two-col equal" style="gap:20px;">
+        <div class="card white anim-fade d3" style="text-align:center;">
+          <svg viewBox="0 0 120 120" width="96" height="96" style="margin-bottom:14px;">
+            <circle cx="60" cy="60" r="46" fill="#f1f5f9" stroke="#06b6d4" stroke-width="5" stroke-dasharray="300" stroke-dashoffset="300" class="draw-line"/>
+            <circle cx="60" cy="60" r="20" fill="#06b6d4" class="pop-in"/>
+          </svg>
+          <div class="card-title">Skalyar</div>
+          <p>m, t, T, E</p>
+        </div>
+        <div class="card white anim-fade d4" style="text-align:center;">
+          <svg viewBox="0 0 120 120" width="96" height="96" style="margin-bottom:14px;">
+            <rect x="14" y="14" width="92" height="92" rx="18" fill="#f1f5f9" stroke="#ea580c" stroke-width="5" stroke-dasharray="360" stroke-dashoffset="360" class="draw-line"/>
+            <line x1="36" y1="84" x2="80" y2="40" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-dasharray="70" stroke-dashoffset="70" class="draw-line"/>
+            <polygon points="86,34 68,38 82,52" fill="#ea580c" class="pop-in"/>
+          </svg>
+          <div class="card-title">Vektor</div>
+          <p>s, v, a, F</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">04 // XBS (SI) TIZIMI</div>
+    <h2 class="anim-fade d2">Xalqaro birliklar tizimi (7 ta asosiy)</h2>
+    <div class="two-col">
+      <div class="anim-fade d3">
+        <table class="si-table">
+          <thead>
+            <tr><th>Kattalik</th><th>Birlik nomi</th><th>Belgisi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Uzunlik</td><td>Metr</td><td>m</td></tr>
+            <tr><td>Massa</td><td>Kilogramm</td><td>kg</td></tr>
+            <tr><td>Vaqt</td><td>Sekund</td><td>S</td></tr>
+            <tr><td>Tok kuchi</td><td>Amper</td><td>A</td></tr>
+            <tr><td>Temperatura</td><td>Kelvin</td><td>K</td></tr>
+            <tr><td>Modda miqdori</td><td>Mol</td><td>mol</td></tr>
+            <tr><td>Yorug'lik kuchi</td><td>Kandela</td><td>cd</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <svg viewBox="0 0 320 320" width="290" height="290">
+          <polygon points="160,24 266,76 293,190 220,284 100,284 27,190 54,76" fill="#f1f5f9" stroke="#06b6d4" stroke-width="4" stroke-dasharray="900" stroke-dashoffset="900" class="draw-line"/>
+          <g stroke="#64748b" stroke-width="2.5">
+            <line x1="160" y1="160" x2="160" y2="24"/>
+            <line x1="160" y1="160" x2="266" y2="76"/>
+            <line x1="160" y1="160" x2="293" y2="190"/>
+            <line x1="160" y1="160" x2="220" y2="284"/>
+            <line x1="160" y1="160" x2="100" y2="284"/>
+            <line x1="160" y1="160" x2="27" y2="190"/>
+            <line x1="160" y1="160" x2="54" y2="76"/>
+          </g>
+          <circle cx="160" cy="160" r="46" fill="#0f172a" class="pop-in"/>
+          <circle cx="160" cy="24" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="266" cy="76" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="293" cy="190" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="220" cy="284" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="100" cy="284" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="27" cy="190" r="12" fill="#ea580c" class="pop-in"/>
+          <circle cx="54" cy="76" r="12" fill="#ea580c" class="pop-in"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">05 // ΚΙΝΕΜΑΤΙΚΑ</div>
+    <h2 class="anim-fade d2">Mexanik harakat va uning nisbiyligi</h2>
+    <div class="two-col">
+      <div>
+        <p class="anim-fade d2">Jismning fazodagi o'rnining boshqa jismlarga nisbatan vaqt o'tishi bilan o'zgarishiga mexanik harakat deyiladi.</p>
+        <p class="anim-fade d3">Harakat nisbiy tushunchadir: bitta jism bir sanoq sistemasida harakatlanib, boshqasida tinch turishi mumkin.</p>
+        <p class="anim-fade d4">Mexanikaning harakat sabablarini hisobga olmasdan, faqat uni tavsiflovchi bo'limi kinematika deb ataladi.</p>
+      </div>
+      <div class="card white anim-fade d3">
+        <svg viewBox="0 0 420 260" width="100%" height="230">
+          <polyline points="40,30 40,220 390,220" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 55 200 Q 170 40 355 110" fill="none" stroke="#06b6d4" stroke-width="4.5" stroke-dasharray="10 8" class="draw-line"/>
+          <line x1="40" y1="220" x2="195" y2="95" stroke="#ea580c" stroke-width="3" stroke-dasharray="6 6"/>
+          <line x1="40" y1="220" x2="325" y2="105" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="330" stroke-dashoffset="330" class="draw-line"/>
+          <circle cx="72" cy="175" r="10" fill="#94a3b8" class="pop-in"/>
+          <circle cx="195" cy="95" r="12" fill="#06b6d4" class="pop-in"/>
+          <circle cx="325" cy="105" r="14" fill="#ea580c" class="pop-in"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">06 // SANOQ SISTEMASI</div>
+    <h2 class="anim-fade d2">Sanoq sistemasi tarkibi</h2>
+    <div class="two-col">
+      <div>
+        <div class="list-item anim-fade d2">
+          <div class="list-dot"></div>
+          <div><div class="card-title">Sanoq jismi</div><p>Harakat o'rganiladigan tanlangan jism.</p></div>
+        </div>
+        <div class="list-item anim-fade d3">
+          <div class="list-dot cyan"></div>
+          <div><div class="card-title">Koordinatalar sistemasi</div><p>O'rinni aniqlovchi X, Y, Z oʻqlari.</p></div>
+        </div>
+        <div class="list-item anim-fade d4">
+          <div class="list-dot dark"></div>
+          <div><div class="card-title">Soat (Vaqt o'lchovi)</div><p>Harakat davomiyligini qayd etuvchi asbob.</p></div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <svg viewBox="0 0 240 240" width="240" height="240">
+          <circle cx="120" cy="120" r="104" fill="#f1f5f9" stroke="#ea580c" stroke-width="6" stroke-dasharray="660" stroke-dashoffset="660" class="draw-line"/>
+          <circle cx="120" cy="120" r="78" fill="none" stroke="#0f172a" stroke-width="4" stroke-dasharray="500" stroke-dashoffset="500" class="draw-line"/>
+          <line x1="120" y1="120" x2="120" y2="62" stroke="#ea580c" stroke-width="6" stroke-linecap="round" class="clock-min"/>
+          <line x1="120" y1="120" x2="170" y2="120" stroke="#0f172a" stroke-width="6" stroke-linecap="round" class="clock-hr"/>
+          <circle cx="120" cy="120" r="6" fill="#0f172a"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">07 // MODEL</div>
+    <h2 class="anim-fade d2">Moddiy nuqta tushunchasi</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Berilgan sharoitda oʻlchamlarini va shaklini hisobga olmaslik mumkin bo'lgan jismga moddiy nuqta deyiladi.</p>
+      <p class="anim-fade d3">Masalan, Toshkentdan Samarqandga ketayotgan poyezd yoki Quyosh atrofida aylanayotgan Yer moddiy nuqta sifatida qaralishi mumkin.</p>
+      <p class="anim-fade d4">Biroq xuddi shu poyezd koʻprikdan o'tayotganida uning uzunligini hisobga olish shart boʻladi.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">08 // QATTIQ JISM</div>
+    <h2 class="anim-fade d2">Absolyut qattiq jism</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Ixtiyoriy tashqi ta'sir ostida ham deformatsiyalanmaydigan jismga absolyut qattiq jism deyiladi.</p>
+      <p class="anim-fade d3">Bunday jismning ixtiyoriy ikki nuqtasi orasidagi masofa har qanday harakat davomida oʻzgarmas qoladi.</p>
+      <p class="anim-fade d4">Qattiq jismning harakati ilgarilanma va aylanma harakatlar yig'indisidan iborat bo'lishi mumkin.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">09 // KONTINUUM</div>
+    <h2 class="anim-fade d2">Fazo va vaqt tushunchalari</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Fazo moddiy obyektlarning oʻzaro joylashish tartibi va ko'lamini ifodalovchi uch o'lchamli muhitdir.</p>
+      <p class="anim-fade d3">Vaqt esa fizik hodisalarning ketma-ketligi va davomiyligini ko'rsatuvchi bir o'lchamli kattalikdir.</p>
+      <p class="anim-fade d4">Klassik mexanikada fazo bir jinsli va izotrop, vaqt esa barcha sanoq sistemalarida bir xil oqadi deb qabul qilinadi.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 11 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">10 // GEOMETRIYA</div>
+    <h2 class="anim-fade d2">Trayektoriya, yoʻl va koʻchish</h2>
+    <div class="grid-3">
+      <div class="card anim-fade d2">
+        <div class="card-title">Trayektoriya</div>
+        <p>Nuqta harakatlanganda chizgan chizig'i.</p>
+      </div>
+      <div class="card anim-fade d3">
+        <div class="card-title">Yo'l (S)</div>
+        <p>Trayektoriya uzunligi (skalyar kattalik).</p>
+      </div>
+      <div class="card anim-fade d4">
+        <div class="card-title">Ko'chish (r)</div>
+        <p>Boshlang'ich va oxirgi nuqtani tutashtiruvchi vektor.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">11 // TEKIS HARAKAT</div>
+    <h2 class="anim-fade d2">To'g'ri chiziqli tekis harakat</h2>
+    <div class="two-col">
+      <div>
+        <p class="anim-fade d2">Jism ixtiyoriy teng vaqt oraliqlarida teng koʻchishlar bajarsa, bunday harakat tekis harakat deyiladi.</p>
+        <p class="anim-fade d3">To'g'ri chiziqli tekis harakatda tezlikning moduli ham, yo'nalishi ham o'zgarmas (v = const) boʻladi.</p>
+        <div class="formula-box anim-fade d4">x(t) = x₀ + v · t</div>
+      </div>
+      <div class="card white anim-fade d3">
+        <svg viewBox="0 0 380 140" width="100%" height="140">
+          <line x1="20" y1="86" x2="360" y2="86" stroke="#0f172a" stroke-width="3.5" stroke-dasharray="340" stroke-dashoffset="340" class="draw-line"/>
+          <line x1="65" y1="54" x2="145" y2="54" stroke="#ea580c" stroke-width="4"/>
+          <line x1="155" y1="54" x2="235" y2="54" stroke="#ea580c" stroke-width="4"/>
+          <line x1="245" y1="54" x2="325" y2="54" stroke="#ea580c" stroke-width="4"/>
+          <circle cx="65" cy="86" r="14" fill="#06b6d4" class="pop-in"/>
+          <circle cx="150" cy="86" r="14" fill="#06b6d4" class="pop-in"/>
+          <circle cx="235" cy="86" r="14" fill="#06b6d4" class="pop-in"/>
+          <circle cx="320" cy="86" r="15" fill="#ea580c" class="pop-in"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">12 // GRAFIKLAR</div>
+    <h2 class="anim-fade d2">Tekis harakatning x(t) va v(t) grafiklari</h2>
+    <div class="two-col equal">
+      <div class="card anim-fade d2">
+        <div class="card-title">Koordinata grafigi: x(t)</div>
+        <p>To'g'ri chiziq qiyaligi tezlikni beradi.</p>
+      </div>
+      <div class="card anim-fade d3">
+        <div class="card-title">Tezlik grafigi: v(t)</div>
+        <p>Ostidagi yuza bosib o'tilgan yoʻlga teng.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">13 // TEZLIK</div>
+    <h2 class="anim-fade d2">Oʻrtacha va oniy tezlik</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Notekis harakatda jismning tezligi vaqt o'tishi bilan oʻzgarib boradi.</p>
+      <p class="anim-fade d3">O'rtacha tezlik butun bosib o'tilgan yo'lning sarflangan umumiy vaqtga nisbati bilan topiladi.</p>
+      <p class="anim-fade d4">Oniy tezlik esa harakatning aynan berilgan paytdagi tezligini bildiradi (koordinatadan vaqt boʻyicha olingan hosila).</p>
+      <div class="formula-box cyan anim-fade d5">v = dx / dt</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">14 // TEZLANISH</div>
+    <h2 class="anim-fade d2">Tezlanish (a) tushunchasi</h2>
+    <div class="two-col">
+      <div>
+        <p class="anim-fade d2">Tezlanish tezlikning vaqt birligi ichida qanchalik tez oʻzgarishini xarakterlovchi vektor kattalikdir.</p>
+        <p class="anim-fade d3">Uning XBS dagi birligi metr taqsim sekund kvadrat (m/s²) hisoblanadi.</p>
+        <p class="anim-fade d4">Agar tezlanish tezlik bilan bir yo'nalishda bo'lsa harakat tezlanuvchan, qarama-qarshi boʻlsa sekinlanuvchan boʻladi.</p>
+        <div class="formula-box anim-fade d5">a = (v − v₀) / t = dv / dt</div>
+      </div>
+      <div class="card white anim-fade d3">
+        <svg viewBox="0 0 380 140" width="100%" height="140">
+          <line x1="20" y1="86" x2="360" y2="86" stroke="#0f172a" stroke-width="3.5" stroke-dasharray="340" stroke-dashoffset="340" class="draw-line"/>
+          <line x1="45" y1="54" x2="88" y2="54" stroke="#06b6d4" stroke-width="4"/>
+          <line x1="98" y1="54" x2="175" y2="54" stroke="#06b6d4" stroke-width="4"/>
+          <line x1="190" y1="54" x2="310" y2="54" stroke="#ea580c" stroke-width="4.5"/>
+          <circle cx="45" cy="86" r="10" fill="#06b6d4" class="pop-in"/>
+          <circle cx="96" cy="86" r="12" fill="#06b6d4" class="pop-in"/>
+          <circle cx="182" cy="86" r="14" fill="#06b6d4" class="pop-in"/>
+          <circle cx="315" cy="86" r="17" fill="#ea580c" class="pop-in"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">15 // TENGLAMALAR</div>
+    <h2 class="anim-fade d2">Tekis tezlanuvchan harakat qonunlari</h2>
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="card anim-fade d2">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#ea580c;margin-bottom:8px;">TEZLIK TENGLAMASI</div>
+        <div style="font-family:'Cambria Math',serif;font-size:26px;font-weight:700;">v = v₀ + a · t</div>
+      </div>
+      <div class="card anim-fade d3">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#06b6d4;margin-bottom:8px;">KO'CHISH TENGLAMASI</div>
+        <div style="font-family:'Cambria Math',serif;font-size:26px;font-weight:700;">S = v₀ · t + a · t² / 2</div>
+      </div>
+      <div class="card anim-fade d4">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;color:#0f172a;margin-bottom:8px;">VAQTSIZ FORMULA</div>
+        <div style="font-family:'Cambria Math',serif;font-size:26px;font-weight:700;">v² − v₀² = 2 · a · s</div>
+      </div>
+    </div>
+    <svg viewBox="0 0 800 130" width="100%" height="120" class="anim-fade d4">
+      <polyline points="20,10 20,115 780,115" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+      <path d="M 20 115 Q 380 110 765 18" fill="none" stroke="#06b6d4" stroke-width="5" stroke-dasharray="820" stroke-dashoffset="820" class="draw-line"/>
+      <circle cx="20" cy="115" r="7" fill="#0f172a"/>
+      <circle cx="395" cy="84" r="8" fill="#ea580c" class="pop-in"/>
+      <circle cx="765" cy="18" r="8" fill="#06b6d4" class="pop-in"/>
+    </svg>
+  </section>
+
+  <!-- SLIDE 17 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">16 // PARABOLA VA TO'G'RI CHIZIQ</div>
+    <h2 class="anim-fade d2">a = const harakat grafiklari</h2>
+    <div class="two-col equal">
+      <div class="card white anim-fade d2" style="text-align:center;">
+        <svg viewBox="0 0 320 180" width="100%" height="170" style="margin-bottom:14px;">
+          <polyline points="30,15 30,160 295,160" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+          <path d="M 30 160 Q 170 140 280 20" fill="none" stroke="#06b6d4" stroke-width="5" stroke-dasharray="360" stroke-dashoffset="360" class="draw-line"/>
+        </svg>
+        <div class="card-title">x(t) — Parabola</div>
+        <p>Tarmoqlari tezlanish ishorasiga bog‘liq.</p>
+      </div>
+      <div class="card white anim-fade d3" style="text-align:center;">
+        <svg viewBox="0 0 320 180" width="100%" height="170" style="margin-bottom:14px;">
+          <polyline points="30,15 30,160 295,160" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+          <line x1="30" y1="110" x2="280" y2="26" stroke="#ea580c" stroke-width="5" stroke-dasharray="300" stroke-dashoffset="300" class="draw-line"/>
+        </svg>
+        <div class="card-title">v(t) — To‘g‘ri chiziq</div>
+        <p>Qiyalik burchagi tezlanishni beradi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">17 // GRAVITATSIYA</div>
+    <h2 class="anim-fade d2">Jismlarning erkin tushishi</h2>
+    <div style="max-width:860px;">
+      <p class="anim-fade d2">Havoning qarshiligisiz, faqat og'irlik kuchi ta'siridagi harakatga erkin tushish deyiladi.</p>
+      <p class="anim-fade d3">Yer sirti yaqinida barcha jismlar massasidan qat'i nazar bir xil erkin tushish tezlanishi (g ≈ 9,81 m/s²) bilan tushadi.</p>
+      <div class="formula-box cyan anim-fade d4">h = g · t² / 2 &nbsp;|&nbsp; v = g · t</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 19 -->
+  <section class="slide">
+    <div class="eyebrow anim-fade d1">18 // YAKUN</div>
+    <h2 class="anim-fade d2">Asosiy xulosalar</h2>
+    <div class="two-col">
+      <div>
+        <div class="list-item anim-fade d2">
+          <div class="list-dot cyan"></div>
+          <div><div class="card-title">XBS (SI) tizimi</div><p>7 ta asosiy birlik barcha o'lchovlar asosidir.</p></div>
+        </div>
+        <div class="list-item anim-fade d3">
+          <div class="list-dot"></div>
+          <div><div class="card-title">Modellar ahamiyati</div><p>Moddiy nuqta va qattiq jism hisoblashni osonlashtiradi.</p></div>
+        </div>
+        <div class="list-item anim-fade d4">
+          <div class="list-dot dark"></div>
+          <div><div class="card-title">Kinematika qonunlari</div><p>Koordinata, tezlik va tezlanish harakatni toʻliq tavsiflaydi.</p></div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <svg viewBox="0 0 240 240" width="230" height="230">
+          <circle cx="120" cy="120" r="106" fill="#f1f5f9" stroke="#06b6d4" stroke-width="5" stroke-dasharray="680" stroke-dashoffset="680" class="draw-line"/>
+          <circle cx="120" cy="120" r="76" fill="none" stroke="#ea580c" stroke-width="4" stroke-dasharray="10 8"/>
+          <circle cx="120" cy="120" r="34" fill="#0f172a" class="pop-in"/>
+          <polyline points="105,121 116,132 136,110" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60" class="draw-line"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20 -->
+  <section class="slide dark" style="text-align:center; align-items:center;">
+    <h1 class="anim-fade d1" style="font-size:62px;">E'tiboringiz uchun rahmat!</h1>
+    <p class="anim-fade d2" style="font-size:24px; color:#38bdf8;">Fizika fani. Moddiy nuqta kinematikasi.</p>
+    <div style="margin-top:44px; font-size:13px; letter-spacing:0.14em; color:#94a3b8;" class="anim-fade d3">
+      TAYYORLADI:
+      <strong style="display:block; color:#ffffff; font-size:18px; margin-top:8px;">ABDULXAYEV OZODBEK LAZIZBEK OʻGʻLI</strong>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="goSlide(current - 1)">← Oldingi</button>
+  <div class="slide-pills" id="pills"></div>
+  <button class="nav-btn" id="nextBtn" onclick="goSlide(current + 1)">Keyingi →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const pillsContainer = document.getElementById('pills');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let current = 0;
+
+  slides.forEach((_, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'pill' + (idx === 0 ? ' active' : '');
+    btn.textContent = idx + 1;
+    btn.onclick = () => goSlide(idx);
+    pillsContainer.appendChild(btn);
+  });
+
+  const pills = document.querySelectorAll('.pill');
+
+  function goSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[current].classList.remove('active');
+    pills[current].classList.remove('active');
+    current = index;
+    // Reflow to restart SVG & CSS animations cleanly
+    void slides[current].offsetWidth;
+    slides[current].classList.add('active');
+    pills[current].classList.add('active');
+    pills[current].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  prevBtn.disabled = true;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goSlide(current + 1);
+    if (e.key === 'ArrowLeft') goSlide(current - 1);
+  });
+</script>
+
+</body>
+</html>
